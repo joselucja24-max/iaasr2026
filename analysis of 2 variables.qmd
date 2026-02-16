@@ -1,0 +1,95 @@
+---
+title: ""
+author: ""
+format:
+  html:
+    toc: true
+    toc-expand: true
+    toc-depth: 4
+    toc-location: left
+    number-sections: true
+    self-contained: true
+    code-fold: true
+    output-file: "ESM"
+editor_options: 
+  chunk_output_type: console
+execute: 
+  warning: false
+  message: false
+  echo: true
+---
+
+# Project Setup
+
+```{r}
+#| label:  setup
+
+source('https://inkaverse.com/setup.r')
+```
+
+# Data import
+
+```{r}
+gs <- "https://docs.google.com/spreadsheets/d/1mwkMHwVLRSX365lqsIwMOj3NDtFzDvXiPtmZJTy0pC4/edit?gid=887529112#gid=887529112" %>% 
+  as_sheets_id()
+
+fb <- gs %>% 
+  range_read(ss = .,sheet = "fb2.0")
+```
+
+#Data analyze
+1.- Do the experimental design.
+2.- Gather all the required data.
+3.- Import the data.
+4.- Identify the stadistic model
+5.- Anova (analysis of variance)
+6.- Media comparisson test
+7.- Do the graphics
+8.-Step 4 to 7 is for each variable
+#Altura de planta medición primera fecha
+
+$$altplm1 = mu + abonos + bloque + e$$
+## anova 
+
+```{r}
+str(fb)
+md <-aov(formula = altplm1 ~ bloque + abonos,data = fb)
+
+?anova
+anova(md)
+library(emmeans)
+em <- emmeans(md, ~ abonos) %>% 
+cld(.,adjust = "tukey", Letters = letters)
+```
+utilizando el objeto md hacer la comparacion de medias de abonos usando el paquete emmeans e incluir las letras de signficancia
+
+utilizando el objeto em1 hacer un grafico de barras usando ggplot2 donde en el eje x esten los abonos e incluir la significancia con su error estandar. En el eje y poner el título Número de frutos por planta
+```{r}
+ggplot(data = em, aes(x = abonos, y = emmean)) +
+  geom_col() +
+  geom_errorbar(aes(ymin = emmean - SE, ymax = emmean + SE), width = 0.2) +
+  geom_text(aes(label = .group, y = emmean + SE), vjust = -0.5) +
+  labs(y = "altura de planta 1 (cm)")
+```
+
+#Numero de frutos por planta 
+
+$$numfrutpl = mu + abonos + bloque + e$$
+
+```{r}
+md1 <-aov(formula = numfrutpl ~ bloque + abonos,data = fb)
+anova(md1)
+```{r}
+em1 <- emmeans(md1, ~ abonos) %>% 
+  cld(.,adjust = "tukey", Letters = letters)
+```
+
+```{r}
+ggplot(data = em1, aes(x = abonos, y = emmean)) +
+  geom_col() +
+  geom_errorbar(aes(ymin = emmean - SE, ymax = emmean + SE), width = 0.2) +
+  geom_text(aes(label = .group, y = emmean + SE), vjust = -0.5) +
+  labs(y = "Número de frutos por planta")
+```
+
+
